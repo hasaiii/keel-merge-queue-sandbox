@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run deterministic merge_group hook when flagged
+        if: ${{ github.event_name == 'merge_group' }}
+        run: |
+          if [ -f test/fail-merge-group.flag ]; then
+            echo "Intentional merge_group failure triggered by test/fail-merge-group.flag"
+            exit 1
+          fi
+      - run: npm test
